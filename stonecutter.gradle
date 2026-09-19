@@ -1,14 +1,14 @@
 plugins {
-	id "dev.kikugie.stonecutter"
+	id 'dev.kikugie.stonecutter'
 }
 
 stonecutter {
-	active "1.21.11-fabric"
+	active '26.3-fabric'
 
 	parameters {
-		swaps.put "mod_version", "\"${property("mod.version")}\";".toString()
-		swaps.put "minecraft", "\"${node.metadata.version}\";".toString()
-		def loader = node.project.name.split("-").last()
+		swaps.put 'mod_version', "\"${property('mod.version')}\";".toString()
+		swaps.put 'minecraft', "\"${node.metadata.version}\";".toString()
+		def loader = node.project.name.split('-').last()
 		constants.put 'fabric', loader == 'fabric'
 		constants.put 'neoforge', loader == 'neoforge'
 		constants.put 'forge', loader == 'forge'
@@ -17,7 +17,7 @@ stonecutter {
 	}
 }
 
-tasks.register("buildAndCollect") {
+tasks.register('buildAndCollect') {
 	dependsOn stonecutter.tasks.named('build', Task)
 	doFirst {
 		println 'Gathering builds'

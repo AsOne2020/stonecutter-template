@@ -28,28 +28,16 @@ import org.slf4j.Logger;
 import org.apache.logging.log4j.Logger;
 *///?}
 
-//? fabric {
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.metadata.ModMetadata;
-//?} elif forge {
-/*import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.forgespi.language.IModInfo;
+//? forge {
+/*import net.minecraftforge.fml.common.Mod;
 *///?} elif neoforge {
-/*import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforgespi.language.IModInfo;
+/*import net.neoforged.fml.common.Mod;
 *///?}
 
 //? forgelike {
 /*@Mod(TemplateMod.MOD_ID)
 *///?}
-public class TemplateMod
-		//? fabric {
-		implements ModInitializer
-		//?}
-{
+public class TemplateMod {
 	public static final Logger LOGGER =
 			//? if >1.18.2 {
 			LogUtils.getLogger();
@@ -57,31 +45,15 @@ public class TemplateMod
 			//LogManager.getLogger();
 
 	public static final String MOD_ID = "template";
-	public static String MOD_VERSION = "unknown";
-	public static String MOD_NAME = "unknown";
 
 	//? fabric {
-	@Override
-	public void onInitialize() {
-		ModMetadata metadata = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow(RuntimeException::new).getMetadata();
-		MOD_NAME = metadata.getName();
-		MOD_VERSION = metadata.getVersion().getFriendlyString();
-		LOGGER.info("Hello {} v{} from fabric!", MOD_NAME, MOD_VERSION);
-		this.init();
+	public static void fabricInit()
+	{
+		new TemplateMod();
+	}
+	//?}
+	public TemplateMod() {
+		LOGGER.info("Hello {}!", MOD_ID);
 	}
 
-	//?} else {
-	/*public TemplateMod() {
-		IModInfo modInfo = ModList.get().getModContainerById(MOD_ID).orElseThrow(RuntimeException::new).getModInfo();
-		MOD_NAME = modInfo.getDisplayName();
-		MOD_VERSION = modInfo.getVersion().toString();
-		LOGGER.info("Hello {} v{} from forge-like!", MOD_NAME, MOD_VERSION);
-		this.init();
-	}
-	*///?}
-
-
-	private void init() {
-		// common init here
-	}
 }

@@ -1,31 +1,32 @@
 plugins {
-	id 'dev.architectury.loom-no-remap' version '1.14-SNAPSHOT' apply false
-	id 'dev.architectury.loom' version '1.14-SNAPSHOT' apply false
+	id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
+	id 'dev.architectury.loom' version '1.17-SNAPSHOT' apply false
+	id 'com.github.hierynomus.license' version '0.16.1'
 }
 
 def parsed = sc.current.parsed
 def mcVersion = sc.current.version
-def obfuscated = parsed < "26.1"
-def loader = sc.current.project.split("-").last()
+def obfuscated = parsed < '26.1'
+def loader = sc.current.project.split('-').last()
 
-assert loader in ["fabric", "neoforge", "forge"]
+assert loader in ['fabric', 'neoforge', 'forge']
 
-apply plugin: obfuscated ? "dev.architectury.loom" : "dev.architectury.loom-no-remap"
+apply plugin: obfuscated ? 'dev.architectury.loom' : 'dev.architectury.loom-no-remap'
 
 assert loader == (loom.platform.get() as String).toLowerCase()
 
-version = "${property("mod.version")}+${sc.current.version}-${loader}"
+version = "${project['mod.version']}+${sc.current.version}-${loader}"
 
 
 base {
-	archivesName = property("mod.id")
+	archivesName = project['mod.id']
 }
 
 def requiredJava = (
-		parsed >= "26.1" ? JavaVersion.VERSION_25 :
-				parsed >= "1.20.5" ? JavaVersion.VERSION_21 :
-						parsed >= "1.18" ? JavaVersion.VERSION_17 :
-								parsed >= "1.17" ? JavaVersion.VERSION_16 :
+		parsed >= '26.1' ? JavaVersion.VERSION_25 :
+				parsed >= '1.20.5' ? JavaVersion.VERSION_21 :
+						parsed >= '1.18' ? JavaVersion.VERSION_17 :
+								parsed >= '1.17' ? JavaVersion.VERSION_16 :
 										JavaVersion.VERSION_1_8
 )
 
@@ -59,32 +60,39 @@ dependencies {
 	if (obfuscated) {
 		mappings loom.layered() {
 			officialMojangMappings()
-			if (project.parchment_version.size() > 0) {
-				parchment("org.parchmentmc.data:parchment-${mcVersion}:${project.parchment_version}@zip")
+			if (project['parchment_version'].size() > 0) {
+				parchment("org.parchmentmc.data:parchment-${mcVersion}:${project['parchment_version']}@zip")
 			}
 		}
 	}
 
 	if (loader == 'fabric') {
-		autoImplementation "net.fabricmc:fabric-loader:${property("deps.fabric_loader")}"
+		autoImplementation "net.fabricmc:fabric-loader:${project['deps.fabric_loader']}"
 	} else if (loader == 'forge') {
-		forge "net.minecraftforge:forge:${mcVersion}-${project.forge_version}"
+		forge "net.minecraftforge:forge:${mcVersion}-${project['forge_version']}"
 	} else if (loader == 'neoforge') {
-		neoForge "net.neoforged:neoforge:${project.neoforge_version}"
+		neoForge "net.neoforged:neoforge:${project['neoforge_version']}"
 	}
 }
 
 loom {
 
-	decompilerOptions.named("vineflower") {
-		options.put("mark-corresponding-synthetics", "1") // Adds names to lambdas - useful for mixins
+	decompilerOptions.named('vineflower') {
+		options.put('mark-corresponding-synthetics', '1') // Adds names to lambdas - useful for mixins
 	}
 
 	// https://docs.fabricmc.net/develop/loom/options#runs
+	def commonVmArgs = ['-Dmixin.debug.export=true', '-Dmixin.debug.countInjections=true']
 	runConfigs.all {
 		ideConfigGenerated(true)
-		vmArgs "-Dmixin.debug.export=true" // Exports transformed classes for debugging
-		runDir = "../../run" // Shares the run directory between versions
+		vmArgs commonVmArgs
+		runDir = '../../run' // Shares the run directory between versions
+	}
+
+	if (loader == 'forge') {
+		forge {
+			mixinConfigs = ['template.mixins.json']
+		}
 	}
 }
 
@@ -92,8 +100,8 @@ loom {
 // this fixes some edge cases with special characters not displaying correctly
 // see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
 tasks.withType(JavaCompile).configureEach {
-	options.encoding = "UTF-8"
-	options.compilerArgs << "-Xlint:deprecation" << "-Xlint:unchecked"
+	options.encoding = 'UTF-8'
+	options.compilerArgs << '-Xlint:deprecation' << '-Xlint:unchecked'
 	if (requiredJava <= JavaVersion.VERSION_1_8) {
 		// suppressed "source/target value 8 is obsolete and will be removed in a future release"
 		options.compilerArgs << '-Xlint:-options'
@@ -105,22 +113,22 @@ java {
 	targetCompatibility = requiredJava
 	sourceCompatibility = requiredJava
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(Math.max(requiredJava.ordinal() + 1, 17))
+		languageVersion = JavaLanguageVersion.of(Math.max(Integer.parseInt(requiredJava.majorVersion), 17))
 	}
 }
 
 
 processResources {
-	inputs.property "id", project.property("mod.id")
-	inputs.property "name", project.property("mod.name")
-	inputs.property "version", project.property("mod.version")
-	inputs.property "minecraft", project.property("mod.mc_dep")
+	inputs.property 'id', project['mod.id']
+	inputs.property 'name', project['mod.name']
+	inputs.property 'version', project['mod.version']
+	inputs.property 'minecraft', project['mod.mc_dep']
 
 	def props = [
-			id       : project.property("mod.id"),
-			name     : project.property("mod.name"),
-			version  : project.property("mod.version"),
-			minecraft: project.property("mod.mc_dep")
+			id       : project['mod.id'],
+			name     : project['mod.name'],
+			version  : project['mod.version'],
+			minecraft: project['mod.mc_dep']
 	]
 
 	def good_files = [] as Set
@@ -146,21 +154,64 @@ processResources {
 		}
 	}
 
+	filesMatching('*.mixins.json') {
+		if (parsed >= "1.20.5" && parsed < "1.21" && loader == 'forge') {
+			expand java: "JAVA_17"
+		}else {
+			expand java: "JAVA_${requiredJava.majorVersion}"
+		}
 
-	def mixinJava = "JAVA_${requiredJava.majorVersion}"
-	filesMatching("*.mixins.json") {
-		expand java: mixinJava
+	}
+
+	if (loader == 'neoforge' || loader == 'forge') {
+		// forge requires the mod icon file to be at the resource root
+		filesMatching('assets/template/icon.png') { f -> f.path = new File(f.path).getName() }
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	options.encoding = "UTF-8"
+	options.encoding = 'UTF-8'
 }
 
-if (obfuscated) {
-	remapJar {
-		// Fix "Mapping source name conflicts detected" error on remapJar task
-		// https://discord.com/channels/792699517631594506/1245758973345398834
-		enabled = parsed < "1.20.5" || loader != "forge"
+jar {
+	inputs.property 'mod_id', project['mod.id']
+	from(rootProject.file('LICENSE')) {
+		rename { "${it}_${inputs.properties.mod_id}" }
 	}
 }
+
+// https://github.com/hierynomus/license-gradle-plugin
+license {
+	// use "gradle licenseFormat" to apply license headers
+	header = rootProject.file('HEADER.txt')
+	include '**/*.java'
+	skipExistingHeaders = true
+
+	headerDefinitions {
+		// ref: https://github.com/mathieucarbou/license-maven-plugin/blob/4c42374bb737378f5022a3a36849d5e23ac326ea/license-maven-plugin/src/main/java/com/mycila/maven/plugin/license/header/HeaderType.java#L48
+		// modification: add a newline at the end
+		SLASHSTAR_STYLE_NEWLINE {
+			firstLine = '/*'
+			beforeEachLine = ' * '
+			endLine = ' */' + System.lineSeparator()
+			afterEachLine = ''
+			skipLinePattern = null
+			firstLineDetectionPattern = '(\\s|\\t)*/\\*.*$'
+			lastLineDetectionPattern = '.*\\*/(\\s|\\t)*$'
+			allowBlankLines = false
+			isMultiline = true
+			padLines = false
+		}
+	}
+	mapping {
+		java = 'SLASHSTAR_STYLE_NEWLINE'
+	}
+	ext {
+		name = project['mod.name']
+		author = 'As_One'
+		year = Calendar.getInstance().get(Calendar.YEAR).toString()
+	}
+}
+
+classes.dependsOn licenseFormatMain
+testClasses.dependsOn licenseFormatTest

@@ -4,6 +4,7 @@
   "package": "me.asone.template.mixins",
   "compatibilityLevel": "${java}",
   "mixins": [
+    "MinecraftServerMixin"
   ],
   "client": [
   ],

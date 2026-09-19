@@ -19,7 +19,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "me.asone.template.TemplateMod"
+      "me.asone.template.TemplateMod::fabricInit"
     ]
   },
   "mixins": [
