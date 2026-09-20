@@ -1,6 +1,6 @@
 # Stonecutter Fabric template
 ## Setup
-1. Review the supported Minecraft versions in `settings.gradle.kts`.
+1. Review the supported Minecraft versions in `settings.gradle`.
    For new entries, add `versions/.../gradle.properties` with the same keys as other versions.
 2. Change `mod.group`, `mod.id` and `mod.name` properties in `gradle.properties`.
 3. Rename `com.example` package in `src/main/java`.
@@ -13,9 +13,9 @@
 - Use `"Set active project to ..."` Gradle tasks to update the Minecraft version
   available in `src/` classes.
 - Use `buildAndCollect` Gradle task to store mod releases in `build/libs/`.
-- Enable `mod-publish-plugin` in `stonecutter.gradle.kts` and `build.gradle.kts`
+- Enable `mod-publish-plugin` in `stonecutter.gradle` and `build.gradle`
   and the corresponding code blocks to publish releases to Modrinth and Curseforge.
-- Enable `maven-publish` in `build.gradle.kts` and the corresponding code block
+- Enable `maven-publish` in `build.gradle` and the corresponding code block
   to publish releases to a personal maven repository.
 
 ## Useful links
