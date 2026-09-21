@@ -10,8 +10,8 @@
   ],
   "contact": {
     "homepage": "https://modrinth.com",
-    "issues": "https://github.com/AsOne2020/multiplatform-mod-template/issues",
-    "sources": "https://github.com/AsOne2020/multiplatform-mod-template"
+    "issues": "https://github.com/AsOne2020/stonecutter-template/issues",
+    "sources": "https://github.com/AsOne2020/stonecutter-template"
   },
   "license": "LGPLv3",
   "icon": "assets/template/icon.png",

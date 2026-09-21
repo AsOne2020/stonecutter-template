@@ -1,13 +1,13 @@
 modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "LGPLv3"
-issueTrackerURL = "https://github.com/AsOne2020/multiplatform-mod-template/issues"
+issueTrackerURL = "https://github.com/AsOne2020/stonecutter-template/issues"
 
 [[mods]]
 modId = "${id}"
 version = "${version}"
 displayName = "${name}"
-displayURL = "https://github.com/AsOne2020/multiplatform-mod-template"
+displayURL = "https://github.com/AsOne2020/stonecutter-template"
 authors = "As_One"
 description = '''
 Template for my neoforge mods
