@@ -23,7 +23,7 @@ apply plugin: obfuscated ? 'dev.architectury.loom' : 'dev.architectury.loom-no-r
 
 assert loader == (loom.platform.get() as String).toLowerCase()
 
-version = "${project['mod.version']}+${sc.current.version}-${loader}"
+version = "v${project['mod.version']}-mc${mcVersion}-${loader}"
 
 base {
 	archivesName = project['mod.id']
@@ -90,7 +90,7 @@ loom {
 
 	if (loader == 'forge') {
 		forge {
-			mixinConfigs = ['template.mixins.json']
+			mixinConfigs = ["${project['mod.id']}.mixins.json"]
 		}
 	}
 }
@@ -159,15 +159,16 @@ processResources {
 	filesMatching('*.mixins.json') {
 		if (parsed >= "1.20.5" && parsed < "1.21" && loader == 'forge') {
 			expand java: "JAVA_17"
-		}else {
+		} else if (parsed >= "26.1" && loader == 'forge') {
+			expand java: "JAVA_21"
+		} else {
 			expand java: "JAVA_${requiredJava.majorVersion}"
 		}
-
 	}
 
 	if (loader == 'neoforge' || loader == 'forge') {
 		// forge requires the mod icon file to be at the resource root
-		filesMatching('assets/template/icon.png') { f -> f.path = new File(f.path).getName() }
+		filesMatching("assets/${project['mod.id']}/icon.png") { f -> f.path = new File(f.path).getName() }
 	}
 }
 
