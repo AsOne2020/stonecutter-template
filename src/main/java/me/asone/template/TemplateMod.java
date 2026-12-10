@@ -28,13 +28,13 @@ import org.slf4j.Logger;
 import org.apache.logging.log4j.Logger;
 *///?}
 
-//? forge {
+//? if forge {
 /*import net.minecraftforge.fml.common.Mod;
 *///?} elif neoforge {
 /*import net.neoforged.fml.common.Mod;
 *///?}
 
-//? forgelike {
+//? if forgelike {
 /*@Mod(TemplateMod.MOD_ID)
 *///?}
 public class TemplateMod {
@@ -46,7 +46,7 @@ public class TemplateMod {
 
 	public static final String MOD_ID = "template";
 
-	//? fabric {
+	//? if fabric {
 	public static void fabricInit()
 	{
 		new TemplateMod();
